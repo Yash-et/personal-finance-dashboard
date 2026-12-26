@@ -75,12 +75,12 @@ managing, analyzing, and understanding personal finances.
 **Status:** Complete
 
 ### M6 – Data Import & Export
-- [ ] Implement transaction CSV import
-- [ ] Validate imported records
-- [ ] Implement transaction CSV export
-- [ ] Add import/export tests
+- [x] Implement transaction CSV import
+- [x] Validate imported records
+- [x] Implement transaction CSV export
+- [x] Add import/export tests
 
-**Status:** Planned
+**Status:** Complete
 
 ### M7 – Integration & QA
 - [ ] Integrate all application modules

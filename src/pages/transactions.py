@@ -7,6 +7,7 @@ from src.core.config import DEFAULT_CURRENCY
 from src.core.constants import SUPPORTED_CURRENCIES
 from src.database import SessionLocal
 from src.services.categories import CategoryService
+from src.services.import_export import ImportExportService
 from src.services.transactions import TransactionService
 
 
@@ -338,7 +339,38 @@ def render_delete_transaction(
         else:
             st.warning("Transaction was not found.")
 
+def render_import_export(
+    import_export_service: ImportExportService,
+) -> None:
+    st.subheader("Import / Export Transactions")
 
+    csv_content = import_export_service.export_transactions()
+
+    st.download_button(
+        "Export Transactions (CSV)",
+        data=csv_content,
+        file_name="transactions.csv",
+        mime="text/csv",
+        width="stretch",
+    )
+
+    uploaded_file = st.file_uploader(
+        "Import Transactions from CSV",
+        type=["csv"],
+    )
+
+    if uploaded_file is not None and st.button(
+        "Import Transactions",
+        width="stretch",
+    ):
+        try:
+            content = uploaded_file.getvalue().decode("utf-8-sig")
+            imported_count = import_export_service.import_transactions(content)
+            st.success(f"Successfully imported {imported_count} transactions.")
+            st.rerun()
+        except (ValueError, UnicodeDecodeError) as error:
+            st.error(str(error))
+            
 def render_transactions() -> None:
     st.title("Transaction Management")
     st.caption("Record and manage your income and expenses.")
@@ -365,6 +397,8 @@ def render_transactions() -> None:
         st.divider()
         render_delete_transaction(transaction_service)
 
+        st.divider()
+        render_import_export(ImportExportService(session))
 
 if __name__ == "__main__":
     render_transactions()
