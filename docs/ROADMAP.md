@@ -48,23 +48,23 @@ managing, analyzing, and understanding personal finances.
 
 **Status:** Complete
 
-### M3 – Categories & Financial Dashboard
-- [ ] Implement category management
-- [ ] Associate transactions with categories
-- [ ] Build dashboard summary metrics
-- [ ] Display income, expenses, and balance
-- [ ] Add dashboard filters and reporting-currency summaries
-- [ ] Add tests
+### M3 - Categories & Financial Dashboard
+- [x] Implement category management
+- [x] Associate transactions with categories
+- [x] Build dashboard summary metrics
+- [x] Display income, expenses, and balance
+- [x] Add dashboard filters and reporting-currency summaries
+- [x] Add tests
 
-**Status:** Planned
+**Status:** Complete
 
 ### M4 – Financial Analytics
-- [ ] Implement monthly financial trends
-- [ ] Add category-wise expense analysis
-- [ ] Add interactive visualizations
-- [ ] Add analytics filters and tests
+- [x] Implement monthly financial trends
+- [x] Add category-wise expense analysis
+- [x] Add interactive visualizations
+- [x] Add analytics filters and tests
 
-**Status:** Planned
+**Status:** Complete
 
 ### M5 – Budget Management
 - [ ] Implement monthly budgets
