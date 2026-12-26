@@ -188,3 +188,8 @@ The following are outside the scope of V1:
 Financial records are stored locally in the configured SQLite database. The default database location is `data/finance.db`.
 
 Keep your database and `.env` file private. Back up your database regularly.
+
+## License
+
+This project is licensed under the MIT License.
+See the [LICENSE](LICENSE) file for details.
