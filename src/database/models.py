@@ -2,16 +2,69 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
+    ForeignKey,
     Index,
     Numeric,
     String,
+    UniqueConstraint,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.database.connection import Base
+
+
+class Category(Base):
+    __tablename__ = "categories"
+
+    __table_args__ = (
+        CheckConstraint(
+            "category_type IN ('income', 'expense')",
+            name="ck_categories_type",
+        ),
+        UniqueConstraint(
+            "name",
+            "category_type",
+            name="uq_categories_name_type",
+        ),
+        Index("ix_categories_type", "category_type"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    name: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+    )
+
+    category_type: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+    )
+
+    is_default: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(UTC),
+    )
+
+    transactions: Mapped[list["Transaction"]] = relationship(
+        back_populates="category",
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"Category(id={self.id}, name={self.name!r}, type={self.category_type!r})"
+        )
 
 
 class Transaction(Base):
@@ -71,6 +124,15 @@ class Transaction(Base):
     description: Mapped[str | None] = mapped_column(
         String(255),
         nullable=True,
+    )
+
+    category_id: Mapped[int | None] = mapped_column(
+        ForeignKey("categories.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+
+    category: Mapped[Category | None] = relationship(
+        back_populates="transactions",
     )
 
     created_at: Mapped[datetime] = mapped_column(

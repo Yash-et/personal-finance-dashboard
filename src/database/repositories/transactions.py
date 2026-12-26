@@ -20,6 +20,7 @@ class TransactionRepository:
         exchange_rate: Decimal = Decimal("1.0"),
         transaction_date: date | None = None,
         description: str | None = None,
+        category_id: int | None = None,
     ) -> Transaction:
         transaction = Transaction(
             transaction_type=transaction_type,
@@ -29,6 +30,7 @@ class TransactionRepository:
             exchange_rate=exchange_rate,
             transaction_date=transaction_date or date.today(),
             description=description,
+            category_id=category_id,
         )
 
         self.session.add(transaction)
@@ -44,9 +46,9 @@ class TransactionRepository:
         transaction_type: str | None = None,
         start_date: date | None = None,
         end_date: date | None = None,
+        reporting_currency: str | None = None,
     ) -> list[Transaction]:
         statement = select(Transaction)
-
         if transaction_type:
             statement = statement.where(
                 Transaction.transaction_type == transaction_type
@@ -57,6 +59,11 @@ class TransactionRepository:
 
         if end_date:
             statement = statement.where(Transaction.transaction_date <= end_date)
+
+        if reporting_currency:
+            statement = statement.where(
+                Transaction.reporting_currency == reporting_currency
+            )
 
         statement = statement.order_by(
             Transaction.transaction_date.desc(),
@@ -83,6 +90,7 @@ class TransactionRepository:
             "exchange_rate",
             "transaction_date",
             "description",
+            "category_id",
         }
 
         invalid_fields = set(updates) - allowed_fields

@@ -1,5 +1,9 @@
 import streamlit as st
 from src.core.config import APP_ENV, APP_NAME, DEFAULT_CURRENCY
+from src.database import initialize_database
+from src.pages.categories import render_categories
+from src.pages.dashboard import render_dashboard
+from src.pages.transactions import render_transactions
 
 st.set_page_config(
     page_title=APP_NAME,
@@ -7,10 +11,22 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title(APP_NAME)
+initialize_database()
 
-st.write("Manage your income, expenses, budgets, and financial insights.")
+st.sidebar.title("Navigation")
 
-st.caption(f"Environment: {APP_ENV} | Reporting currency: {DEFAULT_CURRENCY}")
+page = st.sidebar.radio(
+    "Go to",
+    ["Dashboard", "Categories", "Transactions"],
+)
 
-st.info("Application foundation initialized successfully.")
+if page == "Dashboard":
+    render_dashboard()
+elif page == "Categories":
+    render_categories()
+elif page == "Transactions":
+    render_transactions()
+
+st.sidebar.divider()
+
+st.sidebar.caption(f"Environment: {APP_ENV} | Default currency: {DEFAULT_CURRENCY}")

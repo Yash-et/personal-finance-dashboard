@@ -7,6 +7,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 from src.database.connection import Base
 from src.database.models import Transaction
+from src.services.categories import CategoryService
 from src.services.transactions import TransactionService
 
 
@@ -162,3 +163,87 @@ def test_failed_operation_rolls_back_session(service):
     remaining = service.session.scalars(select(Transaction)).all()
 
     assert remaining == []
+
+
+def test_create_transaction_with_category(service):
+    category_service = CategoryService(service.session)
+    category = category_service.create_category("Food", "expense")
+
+    transaction = service.create_transaction(
+        transaction_type="expense",
+        amount="500",
+        currency="INR",
+        reporting_currency="INR",
+        category_id=category.id,
+    )
+
+    assert transaction.category_id == category.id
+    assert transaction.category.name == "Food"
+
+
+def test_transaction_rejects_mismatched_category(service):
+    category_service = CategoryService(service.session)
+    category = category_service.create_category("Salary", "income")
+
+    with pytest.raises(ValueError, match="must match"):
+        service.create_transaction(
+            transaction_type="expense",
+            amount="500",
+            currency="INR",
+            reporting_currency="INR",
+            category_id=category.id,
+        )
+
+
+def test_transaction_rejects_missing_category(service):
+    with pytest.raises(ValueError, match="does not exist"):
+        service.create_transaction(
+            transaction_type="expense",
+            amount="500",
+            currency="INR",
+            reporting_currency="INR",
+            category_id=999,
+        )
+
+
+def test_update_transaction_category(service):
+    category_service = CategoryService(service.session)
+    category = category_service.create_category("Transport", "expense")
+
+    transaction = service.create_transaction(
+        transaction_type="expense",
+        amount="300",
+        currency="INR",
+        reporting_currency="INR",
+    )
+
+    updated = service.update_transaction(
+        transaction.id,
+        category_id=category.id,
+    )
+
+    assert updated is not None
+    assert updated.category_id == category.id
+
+
+def test_update_rejects_mismatched_category(service):
+    category_service = CategoryService(service.session)
+    category = category_service.create_category("Salary", "income")
+
+    transaction = service.create_transaction(
+        transaction_type="expense",
+        amount="300",
+        currency="INR",
+        reporting_currency="INR",
+    )
+
+    with pytest.raises(ValueError, match="must match"):
+        service.update_transaction(
+            transaction.id,
+            category_id=category.id,
+        )
+
+    refreshed = service.get_transaction(transaction.id)
+
+    assert refreshed is not None
+    assert refreshed.category_id is None

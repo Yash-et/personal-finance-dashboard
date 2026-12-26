@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from src.core.constants import SUPPORTED_CURRENCIES, TRANSACTION_TYPES
 from src.database.models import Transaction
+from src.database.repositories.categories import CategoryRepository
 from src.database.repositories.transactions import TransactionRepository
 
 
@@ -12,6 +13,7 @@ class TransactionService:
     def __init__(self, session: Session) -> None:
         self.session = session
         self.repository = TransactionRepository(session)
+        self.category_repository = CategoryRepository(session)
 
     @staticmethod
     def _validate_amount(value: Decimal | str | int) -> Decimal:
@@ -84,6 +86,27 @@ class TransactionService:
 
         return description or None
 
+    def _validate_category(
+        self,
+        category_id: int | None,
+        transaction_type: str,
+    ) -> int | None:
+        if category_id is None:
+            return None
+
+        if not isinstance(category_id, int) or isinstance(category_id, bool):
+            raise ValueError("Category ID must be an integer.")
+
+        category = self.category_repository.get_by_id(category_id)
+
+        if category is None:
+            raise ValueError("Category does not exist.")
+
+        if category.category_type != transaction_type:
+            raise ValueError("Category type must match the transaction type.")
+
+        return category_id
+
     def create_transaction(
         self,
         transaction_type: str,
@@ -93,16 +116,23 @@ class TransactionService:
         exchange_rate: Decimal | str | int = Decimal("1.0"),
         transaction_date: date | None = None,
         description: str | None = None,
+        category_id: int | None = None,
     ) -> Transaction:
         try:
+            validated_type = self._validate_type(transaction_type)
+
             transaction = self.repository.create(
-                transaction_type=self._validate_type(transaction_type),
+                transaction_type=validated_type,
                 amount=self._validate_amount(amount),
                 currency=self._validate_currency(currency),
                 reporting_currency=self._validate_currency(reporting_currency),
                 exchange_rate=self._validate_exchange_rate(exchange_rate),
                 transaction_date=self._validate_date(transaction_date or date.today()),
                 description=self._validate_description(description),
+                category_id=self._validate_category(
+                    category_id,
+                    validated_type,
+                ),
             )
 
             self.session.commit()
@@ -120,6 +150,7 @@ class TransactionService:
         transaction_type: str | None = None,
         start_date: date | None = None,
         end_date: date | None = None,
+        reporting_currency: str | None = None,
     ) -> list[Transaction]:
         if transaction_type is not None:
             transaction_type = self._validate_type(transaction_type)
@@ -137,6 +168,7 @@ class TransactionService:
             transaction_type=transaction_type,
             start_date=start_date,
             end_date=end_date,
+            reporting_currency=reporting_currency,
         )
 
     def update_transaction(
@@ -160,7 +192,8 @@ class TransactionService:
                 "description": self._validate_description,
             }
 
-            invalid_fields = set(updates) - set(validators)
+            allowed_fields = set(validators) | {"category_id"}
+            invalid_fields = set(updates) - allowed_fields
 
             if invalid_fields:
                 raise ValueError(
@@ -169,14 +202,32 @@ class TransactionService:
                 )
 
             validated_updates = {
-                field: validators[field](value) for field, value in updates.items()
+                field: validators[field](value)
+                for field, value in updates.items()
+                if field in validators
             }
+
+            resulting_type = validated_updates.get(
+                "transaction_type",
+                current.transaction_type,
+            )
+
+            resulting_category_id = updates.get(
+                "category_id",
+                current.category_id,
+            )
+
+            validated_category_id = self._validate_category(
+                resulting_category_id,
+                resulting_type,
+            )
+            validated_updates["category_id"] = validated_category_id
 
             transaction = self.repository.update(
                 transaction_id,
                 **validated_updates,
             )
-
+            self.session.flush()
             self.session.commit()
             return transaction
 
