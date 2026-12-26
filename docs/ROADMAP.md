@@ -67,12 +67,12 @@ managing, analyzing, and understanding personal finances.
 **Status:** Complete
 
 ### M5 – Budget Management
-- [ ] Implement monthly budgets
-- [ ] Track spending against budgets
-- [ ] Display budget utilization and remaining amounts
-- [ ] Add budget tests
+- [x] Implement monthly budgets
+- [x] Track spending against budgets
+- [x] Display budget utilization and remaining amounts
+- [x] Add budget tests
 
-**Status:** Planned
+**Status:** Complete
 
 ### M6 – Data Import & Export
 - [ ] Implement transaction CSV import

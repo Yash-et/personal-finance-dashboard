@@ -155,3 +155,57 @@ class Transaction(Base):
             f"amount={self.amount}, "
             f"currency={self.currency!r})"
         )
+
+
+class Budget(Base):
+    __tablename__ = "budgets"
+
+    __table_args__ = (
+        CheckConstraint(
+            "amount > 0",
+            name="ck_budgets_amount_positive",
+        ),
+        UniqueConstraint(
+            "category_id",
+            "month",
+            name="uq_budgets_category_month",
+        ),
+        Index("ix_budgets_month", "month"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    category_id: Mapped[int] = mapped_column(
+        ForeignKey("categories.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+
+    month: Mapped[date] = mapped_column(
+        Date,
+        nullable=False,
+    )
+
+    amount: Mapped[Decimal] = mapped_column(
+        Numeric(14, 2),
+        nullable=False,
+    )
+
+    currency: Mapped[str] = mapped_column(
+        String(3),
+        nullable=False,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(UTC),
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+    )
+
+    category: Mapped[Category] = relationship()
