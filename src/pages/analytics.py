@@ -42,19 +42,44 @@ def render_monthly_cash_flow_chart(data: list[dict]) -> None:
         st.info("No transaction history available for this period.")
         return
 
-    dataframe = pd.DataFrame(data)
+    chart_data = []
+
+    for item in data:
+        chart_data.append(
+            {
+                "month": item["month"],
+                "transaction_type": "Income",
+                "amount": float(item["income"]),
+            }
+        )
+        chart_data.append(
+            {
+                "month": item["month"],
+                "transaction_type": "Expenses",
+                "amount": float(item["expenses"]),
+            }
+        )
+
+    dataframe = pd.DataFrame(chart_data)
 
     figure = px.bar(
         dataframe,
         x="month",
-        y=["income", "expenses"],
+        y="amount",
+        color="transaction_type",
         barmode="group",
         labels={
             "month": "Month",
-            "value": "Amount",
-            "variable": "Transaction Type",
+            "amount": "Amount",
+            "transaction_type": "Transaction Type",
         },
         title="Monthly Income vs Expenses",
+    )
+
+    figure.update_layout(
+        xaxis_title="Month",
+        yaxis_title="Amount",
+        legend_title="Transaction Type",
     )
 
     st.plotly_chart(figure, width="stretch")
