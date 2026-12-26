@@ -44,9 +44,9 @@ managing, analyzing, and understanding personal finances.
 - [x] Support income and expense transactions
 - [x] Preserve original transaction currency and exchange-rate snapshots
 - [x] Add unit and integration tests
-- [] Verify database persistence and transaction operations
+- [x] Verify database persistence and transaction operations
 
-**Status:** In progress
+**Status:** Complete
 
 ### M3 – Categories & Financial Dashboard
 - [ ] Implement category management
