@@ -1,6 +1,7 @@
 import streamlit as st
 from src.core.config import APP_ENV, APP_NAME, DEFAULT_CURRENCY
 from src.database import initialize_database
+from src.pages.analytics import render_analytics
 from src.pages.categories import render_categories
 from src.pages.dashboard import render_dashboard
 from src.pages.transactions import render_transactions
@@ -17,11 +18,13 @@ st.sidebar.title("Navigation")
 
 page = st.sidebar.radio(
     "Go to",
-    ["Dashboard", "Categories", "Transactions"],
+    ["Dashboard", "Analytics", "Categories", "Transactions"],
 )
 
 if page == "Dashboard":
     render_dashboard()
+elif page == "Analytics":
+    render_analytics()
 elif page == "Categories":
     render_categories()
 elif page == "Transactions":
