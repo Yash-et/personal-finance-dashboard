@@ -172,6 +172,7 @@ ruff check .
 ## V1 Scope
 
 The initial release focuses on local personal finance management.
+Screenshots of the work will be shared soon.
 
 The following are outside the scope of V1:
 
